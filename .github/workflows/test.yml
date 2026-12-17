@@ -1,0 +1,82 @@
+name: Test
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: '23 4 * * 1' # weekly, since latest can bring a gno that prints errors differently
+permissions:
+  contents: read
+
+jobs:
+  install:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest]
+        version: [v1.9.0, latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - id: gno
+        uses: ./
+        with:
+          version: ${{ matrix.version }}
+          tools: gno, gnokey
+      - name: The tools run, from PATH, at the version the action reports
+        env:
+          WANT: ${{ steps.gno.outputs.version }}
+          WANT_PATH: ${{ steps.gno.outputs.path }}
+          WANT_ROOT: ${{ steps.gno.outputs.gnoroot }}
+        run: |
+          test -n "$WANT"
+          gno version | grep -Fx "gno version: $WANT"
+          gnokey version | grep -Fx "gnokey version: $WANT"
+          test "$(command -v gno)" = "$WANT_PATH/gno"
+          test "$GNOROOT" = "$WANT_ROOT"
+          test -d "$GNOROOT/gnovm/stdlibs"
+      - name: A package passes fmt, lint and test from its directory
+        working-directory: test/ok
+        run: |
+          gno fmt -diff .
+          gno lint .
+          gno test -v .
+      - name: A workspace passes fmt, lint and test from its root, as the README shows
+        run: |
+          ws="$RUNNER_TEMP/workspace"
+          mkdir -p "$ws"
+          cp -R test/ok "$ws/ok"
+          : >"$ws/gnowork.toml"
+          cd "$ws"
+          gno fmt -diff ./...
+          gno lint ./...
+          gno test -v ./...
+
+  matcher:
+    strategy:
+      fail-fast: false
+      matrix:
+        version: [v1.9.0, latest]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: ./
+        with:
+          version: ${{ matrix.version }}
+      - name: Each broken package fails and its errors match the problem matcher
+        run: |
+          # The packages fail on purpose: keep their errors out of this run's annotations.
+          for owner in gno gno-pkgpath gno-test gno-other; do
+            echo "::remove-matcher owner=$owner::"
+          done
+          for dir in test/broken/*/; do
+            echo "== $dir"
+            if (cd "$dir" && gno lint . && gno test -v .) >out.txt 2>&1; then
+              cat out.txt
+              echo "::error::$dir passed, but it should fail"
+              exit 1
+            fi
+            cat out.txt
+            python3 test/matcher.py gno-matcher.json out.txt
+          done

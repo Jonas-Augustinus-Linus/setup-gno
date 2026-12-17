@@ -1,0 +1,2 @@
+module = "gno.land/p/setupgno/broken/goroutine"
+gno = "0.9"

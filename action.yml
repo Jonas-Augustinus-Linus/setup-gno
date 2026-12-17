@@ -1,0 +1,50 @@
+name: Setup Gno toolchain
+description: Install a checksum-verified Gno release and show gno lint and test errors as annotations.
+author: Jonas-Augustinus-Linus
+branding:
+  icon: download
+  color: green
+
+inputs:
+  version:
+    description: >-
+      The Gno release to install, such as v1.9.0. latest picks the newest
+      release that is not a prerelease. Pin the release the chain you deploy
+      to runs, so a new gno cannot change your results overnight.
+    required: false
+    default: latest
+  tools:
+    description: >-
+      Release binaries to put on PATH, separated by spaces or commas: gno,
+      gnokey, gnodev, gnoland, gnoweb. Installing gno, gnodev or gnoland also
+      sets GNOROOT to the release's source tree, which they read.
+    required: false
+    default: gno
+  token:
+    description: >-
+      Used only for the GitHub API call that resolves latest, since anonymous
+      calls from shared runners are easily rate limited.
+    required: false
+    default: ${{ github.server_url == 'https://github.com' && github.token || '' }}
+
+outputs:
+  version:
+    description: The release that was installed, such as v1.9.0.
+    value: ${{ steps.setup.outputs.version }}
+  path:
+    description: The directory holding the installed binaries, also added to PATH.
+    value: ${{ steps.setup.outputs.path }}
+  gnoroot:
+    description: The GNOROOT set for later steps, or empty when no installed tool needs one.
+    value: ${{ steps.setup.outputs.gnoroot }}
+
+runs:
+  using: composite
+  steps:
+    - id: setup
+      shell: bash
+      env:
+        INPUT_VERSION: ${{ inputs.version }}
+        INPUT_TOOLS: ${{ inputs.tools }}
+        INPUT_TOKEN: ${{ inputs.token }}
+      run: bash "$GITHUB_ACTION_PATH/setup.sh"

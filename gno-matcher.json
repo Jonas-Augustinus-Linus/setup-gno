@@ -1,0 +1,53 @@
+{
+  "problemMatcher": [
+    {
+      "owner": "gno",
+      "severity": "error",
+      "pattern": [
+        {
+          "regexp": "^(([^\\s:]+\\.gno)(?::[^\\s:]+\\.gno)?:(\\d+):(\\d+)(?:-\\d+(?::\\d+)?)?'*: .+?)(?: \\(code=(\\w+)\\))?$",
+          "message": 1,
+          "file": 2,
+          "line": 3,
+          "column": 4,
+          "code": 5
+        }
+      ]
+    },
+    {
+      "owner": "gno-pkgpath",
+      "severity": "error",
+      "pattern": [
+        {
+          "regexp": "^[^\\s:]+:(([^\\s:]+\\.gno):(\\d+):(\\d+)(?:-\\d+(?::\\d+)?)?'*: .+?)(?: \\(code=(\\w+)\\))?$",
+          "message": 1,
+          "file": 2,
+          "line": 3,
+          "column": 4,
+          "code": 5
+        }
+      ]
+    },
+    {
+      "owner": "gno-test",
+      "severity": "error",
+      "pattern": [
+        {
+          "regexp": "^\\s*--- (FAIL: \\S+) \\([^)]*\\)$",
+          "message": 1
+        }
+      ]
+    },
+    {
+      "owner": "gno-other",
+      "severity": "error",
+      "pattern": [
+        {
+          "regexp": "^(\\S.*?) \\(code=(gno\\w+)\\)$",
+          "message": 1,
+          "code": 2
+        }
+      ]
+    }
+  ]
+}
