@@ -13,7 +13,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest]
-        version: [v1.9.0, latest]
+        version: [v1.10.0, latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 10
     steps:
@@ -56,7 +56,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        version: [v1.9.0, latest]
+        version: [v1.10.0, latest]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

@@ -18,7 +18,7 @@ jobs:
       - uses: actions/checkout@v5
       - uses: Jonas-Augustinus-Linus/setup-gno@v1
         with:
-          version: v1.9.0
+          version: v1.10.0
       - run: |
           gno fmt -diff ./...
           gno lint ./...
@@ -27,15 +27,15 @@ jobs:
 
 The empty `gnowork.toml` makes the repository one Gno [workspace](https://docs.gno.land/resources/configuring-gno-projects), so gno can run from the root. Without it, gno has to run inside each package's directory. Its errors then cannot be placed on lines. And when a package imports another package from the same repository, or a test imports its own package (a filetest, or a `_test.gno` file in package `<name>_test`), gno fetches that package from the chain, which fails until it is deployed.
 
-Pin `version` to the release that the chain you deploy to runs. gno.land mainnet moved to v1.9.0 on 15 December 2026, and its [upgrade ledger](https://github.com/gnolang/gno/blob/chain/mainnet/misc/deployments/mainnet.gno.land/UPGRADES.md) lists every release it has run. Onyx, the testnet, runs each release first as a release candidate built from the same commit, so v1.9.0-rc.2 is the same code as v1.9.0. Its [ledger](https://github.com/gnolang/gno/blob/chain/mainnet/misc/deployments/onyx.gno.land/UPGRADES.md) lists those.
+Pin `version` to the release that the chain you deploy to runs, and move the pin when the chain upgrades. gno.land mainnet moved to v1.10.0 on 26 December 2026, and its [upgrade ledger](https://github.com/gnolang/gno/blob/chain/mainnet/misc/deployments/mainnet.gno.land/UPGRADES.md) lists every release it has run. Onyx, the testnet, runs each release first as a release candidate built from the same commit, so v1.10.0-rc.1 is the same code as v1.10.0. Its [ledger](https://github.com/gnolang/gno/blob/chain/mainnet/misc/deployments/onyx.gno.land/UPGRADES.md) lists those.
 
-Releases change what the chain accepts. For example, v1.9.0 refuses a builtin name such as `len` used as a parameter or range variable (`func F(len int)`), which v1.8.1 accepted, and `cur` declared anywhere other than as the first parameter of a crossing function. Linting with the chain's release catches this before you deploy.
+Releases change what the chain accepts. For example, from v1.9.0 on, gno refuses a builtin name such as `len` used as a parameter or range variable (`func F(len int)`), which v1.8.1 accepted, and `cur` declared anywhere other than as the first parameter of a crossing function. Linting with the chain's release catches this before you deploy.
 
 ## Inputs
 
 | Input | Default | Description |
 |---|---|---|
-| `version` | `latest` | A release tag such as `v1.9.0`, or `latest` for the newest release that is not a prerelease. |
+| `version` | `latest` | A release tag such as `v1.10.0`, or `latest` for the newest release that is not a prerelease. |
 | `tools` | `gno` | Any of `gno`, `gnokey`, `gnodev`, `gnoland`, `gnoweb`, separated by spaces or commas. |
 | `token` | `github.token` | Used only to look up `latest` through the GitHub API. |
 
@@ -43,7 +43,7 @@ Releases change what the chain accepts. For example, v1.9.0 refuses a builtin na
 
 | Output | Description |
 |---|---|
-| `version` | The release that was installed, such as `v1.9.0`. |
+| `version` | The release that was installed, such as `v1.10.0`. |
 | `path` | The directory holding the binaries. It is also added to `PATH`. |
 | `gnoroot` | The `GNOROOT` set for later steps, or empty when no installed tool needs one. |
 
